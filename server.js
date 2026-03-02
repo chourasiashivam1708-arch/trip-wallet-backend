@@ -7,7 +7,6 @@ app.use(express.json());
 app.use(cors());
 
 // --- MONGODB CONNECTION ---
-// FIXED: Replaced the '@' in 'Shivam@123' with '%40' so the URL parses correctly.
 const MONGO_URI = 'mongodb+srv://Shivam_Chourasia:shivamDB2005@cluster0.k2vwomx.mongodb.net/?appName=Cluster0';
 
 mongoose.connect(MONGO_URI)
@@ -37,7 +36,7 @@ const expenseSchema = new mongoose.Schema({
   tripId: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip' },
   title: String,
   amount: Number,
-  category: { type: String, default: 'Misc' }, // NEW: Added Category for Insights
+  category: { type: String, default: 'Misc' },
   mode: { type: String, enum: ['CASH', 'ONLINE'], default: 'ONLINE' },
   status: { type: String, enum: ['PENDING', 'SUCCESS', 'FAILED'], default: 'PENDING' },
   date: { type: Date, default: Date.now },
@@ -103,34 +102,12 @@ app.delete('/api/trips/:id', async (req, res) => {
   }
 });
 
-// MEMBER ROUTES
-app.post('/api/members', async (req, res) => {
+// EXPENSE ROUTES
+app.post('/api/expenses', async (req, res) => {
   try {
-    const member = new Member(req.body);
-    await member.save();
-    res.status(201).json(member);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// --- ADD THESE NEW ROUTES ---
-
-// Update Member (Edit Name/UPI)
-app.put('/api/members/:id', async (req, res) => {
-  try {
-    const member = await Member.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    res.json(member);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Delete Member
-app.delete('/api/members/:id', async (req, res) => {
-  try {
-    await Member.findByIdAndDelete(req.params.id);
-    res.json({ message: 'Member deleted' });
+    const newExpense = new Expense(req.body);
+    await newExpense.save();
+    res.status(201).json(newExpense);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -158,6 +135,35 @@ app.delete('/api/expenses/:id', async (req, res) => {
   try {
     await Expense.findByIdAndDelete(req.params.id);
     res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// MEMBER ROUTES
+app.post('/api/members', async (req, res) => {
+  try {
+    const member = new Member(req.body);
+    await member.save();
+    res.status(201).json(member);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/members/:id', async (req, res) => {
+  try {
+    const member = await Member.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(member);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/members/:id', async (req, res) => {
+  try {
+    await Member.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Member deleted' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
