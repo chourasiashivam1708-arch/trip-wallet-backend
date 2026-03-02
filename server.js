@@ -114,12 +114,23 @@ app.post('/api/members', async (req, res) => {
   }
 });
 
-// EXPENSE ROUTES
-app.post('/api/expenses', async (req, res) => {
+// --- ADD THESE NEW ROUTES ---
+
+// Update Member (Edit Name/UPI)
+app.put('/api/members/:id', async (req, res) => {
   try {
-    const expense = new Expense(req.body);
-    await expense.save();
-    res.status(201).json(expense);
+    const member = await Member.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(member);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Delete Member
+app.delete('/api/members/:id', async (req, res) => {
+  try {
+    await Member.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Member deleted' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
